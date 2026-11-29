@@ -59,12 +59,12 @@ public class Lox {
     private static void run(String source) {
        List<Token> tokens = new Scanner(source).scanTokens();
        Parser parser = new Parser(tokens);
-       Expr expression = parser.parse();
+       List<Stmt> statements = parser.parse();
 
        //stop if there is and syntax error
         if (hadError) return ;
 
-        interpreter.interpret(expression);
+        interpreter.interpret(statements);
 
     }
 
