@@ -1,11 +1,29 @@
 package com.craftinginterpreters.lox;
 
+import java.util.List;
+
 abstract class Stmt {
   interface Visitor<R> {
+    // Lets visitors handle a sequence of statements in a block.
+    R visitBlockStmt(Block stmt);
     R visitExpressionStmt(Expression stmt);
     R visitPrintStmt(Print stmt);
     // Lets visitors handle a variable declaration.
     R visitVarStmt(Var stmt);
+  }
+
+  // Groups statements that execute within one block.
+  static class Block extends Stmt {
+    Block(List<Stmt> statements) {
+      this.statements = statements;
+    }
+
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitBlockStmt(this);
+    }
+
+    final List<Stmt> statements;
   }
 
   static class Expression extends Stmt {
