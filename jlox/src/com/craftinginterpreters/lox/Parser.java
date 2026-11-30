@@ -17,13 +17,44 @@ public class Parser {
         this.tokens = tokens;
     }
 
+    // Parses the token stream as declarations so variable definitions are recognized.
     public List<Stmt> parse() {
         List<Stmt> statements = new java.util.ArrayList<>();
         while (!isAtEnd()) {
-            statements.add(statement());
+            statements.add(declaration());
         }
         return statements;
 
+    }
+
+    // Parses a variable declaration or a statement and recovers after a parse error.
+    private Stmt declaration() {
+
+        try {
+
+            if (match(VAR)) return varDeclaration();
+
+            return statement();
+        } catch (ParseError error) {
+            synchronize();
+            return null;
+        }
+
+    }
+
+    // Builds a variable statement with an optional initializer and required semicolon.
+    private Stmt varDeclaration() {
+
+       Token name = consume(IDENTIFIER  , "Expect variable name.");
+
+       Expr initializer = null;
+
+       if (match(EQUAL))  {
+           initializer = expression();
+       }
+
+       consume( SEMICOLON, "Expect ';' after variable declaration.");
+       return new Stmt.Var(name, initializer);
     }
 
     private Stmt statement() {
@@ -114,7 +145,7 @@ public class Parser {
         return primary(); 
     }
 
-    // Parses literals or parentheses, with grouping wrapping a full expression.
+    // Parses literals, grouped expressions, and variable references.
     private Expr primary() {
        if (match(FALSE)) return new Expr.Literal(false);
        if (match(TRUE)) return new Expr.Literal(true);
@@ -125,6 +156,11 @@ public class Parser {
            Expr expr = expression();
            consume(RIGHT_PAREN, "Expect ')' after expression.");
            return new Expr.Grouping(expr);
+       }
+
+       // Turns an identifier into a variable expression for later evaluation.
+       if (match(IDENTIFIER)){
+           return new Expr.Variable(previous());
        }
 
        throw error(peek(), "Expect expression.");

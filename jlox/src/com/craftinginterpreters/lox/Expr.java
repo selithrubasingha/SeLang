@@ -6,6 +6,8 @@ abstract class Expr {
     R visitGroupingExpr(Grouping expr);
     R visitLiteralExpr(Literal expr);
     R visitUnaryExpr(Unary expr);
+    // Lets visitors handle a variable reference by its name token.
+    R visitVariableExpr(Variable expr);
   }
 
   static class Binary extends Expr {
@@ -64,6 +66,23 @@ abstract class Expr {
 
     final Token operator;
     final Expr right;
+  }
+
+  // Represents an expression that reads a named variable.
+  static class Variable extends Expr {
+    // Stores the identifier token for the variable reference.
+    Variable(Token name) {
+      this.name = name;
+    }
+
+    // Dispatches this expression to the visitor's variable handler.
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitVariableExpr(this);
+    }
+
+    // Keeps the name token available to the parser's consumers.
+    final Token name;
   }
 
   abstract <R> R accept(Visitor<R> visitor);

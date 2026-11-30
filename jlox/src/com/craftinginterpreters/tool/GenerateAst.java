@@ -7,6 +7,7 @@ import java.util.List;
 
 public class GenerateAst {
 
+    // Generates expression and statement AST classes in the requested directory.
     public static void main(String[] args) throws IOException {
 
         if (args.length != 1) {
@@ -16,9 +17,20 @@ public class GenerateAst {
 
         String outputDir = args[0];
 
+        // Adds variable references alongside the existing expression node types.
+        defineAst(outputDir, "Expr", Arrays.asList(
+                "Binary   : Expr left, Token operator, Expr right",
+                "Grouping : Expr expression",
+                "Literal  : Object value",
+                "Unary    : Token operator, Expr right",
+                "Variable : Token name"
+        ));
+
+        // Adds variable declarations with an optional initializer to statements.
         defineAst(outputDir, "Stmt", Arrays.asList(
                 "Expression : Expr expression",
-                "Print      : Expr expression"
+                "Print      : Expr expression",
+                "Var        : Token name, Expr initializer"
         ));
     }
 
