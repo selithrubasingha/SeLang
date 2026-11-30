@@ -6,6 +6,12 @@ class AstPrinter implements Expr.Visitor<String> {
         return expr.accept(this);
     }
 
+    // Shows the assignment target and the expression that supplies its new value.
+    @Override
+    public String visitAssignExpr(Expr.Assign expr) {
+        return parenthesize("assign " + expr.name.lexeme, expr.value);
+    }
+
     @Override
     public String visitBinaryExpr(Expr.Binary expr) {
         return parenthesize(
@@ -35,6 +41,12 @@ class AstPrinter implements Expr.Visitor<String> {
             expr.operator.lexeme,
             expr.right
         );
+    }
+
+    // Prints a variable reference using its original identifier text.
+    @Override
+    public String visitVariableExpr(Expr.Variable expr) {
+        return expr.name.lexeme;
     }
 
     private String parenthesize(String name, Expr... exprs) {

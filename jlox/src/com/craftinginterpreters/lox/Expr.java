@@ -2,12 +2,32 @@ package com.craftinginterpreters.lox;
 
 abstract class Expr {
   interface Visitor<R> {
+    // Lets visitors handle an assignment expression.
+    R visitAssignExpr(Assign expr);
     R visitBinaryExpr(Binary expr);
     R visitGroupingExpr(Grouping expr);
     R visitLiteralExpr(Literal expr);
     R visitUnaryExpr(Unary expr);
     // Lets visitors handle a variable reference by its name token.
     R visitVariableExpr(Variable expr);
+  }
+
+  // Represents a write to a named variable using a value expression.
+  static class Assign extends Expr {
+    // Stores the target name and the expression for the new value.
+    Assign(Token name, Expr value) {
+      this.name = name;
+      this.value = value;
+    }
+
+    // Dispatches this expression to the visitor's assignment handler.
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitAssignExpr(this);
+    }
+
+    final Token name;
+    final Expr value;
   }
 
   static class Binary extends Expr {

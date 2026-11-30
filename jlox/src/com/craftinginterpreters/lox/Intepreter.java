@@ -4,12 +4,18 @@ import java.util.List;
 
 public class Intepreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
 
+
+    private Environment environment = new Environment();
+
     void interpret(List<Stmt> statements) {
-        for (Stmt statement : statements) {
-            execute(statement);
+
+        try {
+            for (Stmt statement : statements) {
+                execute(statement);
+            }
         }catch ( RuntimeError error) {
             Lox.runtimeError(error);
-        })
+        }
 
 
     }
@@ -22,6 +28,14 @@ public class Intepreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
             return text;
         }
         return object.toString();
+    }
+
+    // Evaluates the new value, stores it in an existing variable, and returns it.
+    @Override
+    public Object visitAssignExpr(Expr.Assign expr) {
+        Object value = evaluate(expr.value);
+        environment.assign(expr.name, value);
+        return value;
     }
 
     @Override
@@ -113,6 +127,12 @@ public class Intepreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
         return null;
     }
 
+    // Looks up the variable's current value, reporting an error if it is undefined.
+    @Override
+    public Object visitVariableExpr(Expr.Variable expr) {
+        return environment.get(expr.name);
+    }
+
     private void checkNumberOperand(Token operator, Object operand) {
         if (operand instanceof Double) return;
         throw new RuntimeError(operator, "Operand must be a number.");
@@ -145,6 +165,18 @@ public class Intepreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
         System.out.println(stringify(value));
 
 
+        return null;
+    }
+
+    // Evaluates the optional initializer and stores the declared variable in the environment.
+    @Override
+    public Void visitVarStmt(Stmt.Var stmt) {
+        Object value = null;
+        if (stmt.initializer != null) {
+            value = evaluate(stmt.initializer);
+        }
+
+        environment.define(stmt.name.lexeme, value);
         return null;
     }
 }

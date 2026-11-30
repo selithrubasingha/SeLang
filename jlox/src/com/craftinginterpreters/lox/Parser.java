@@ -67,7 +67,36 @@ public class Parser {
         Expr expr = expression();
 
         consume(SEMICOLON , "Expect ';' after expression.");
-        return new Stmt.Expression(expr);)
+        return new Stmt.Expression(expr);
+    }
+
+    // Parses assignment at the lowest precedence so its value can be any expression.
+    private Expr assignment() {
+        // Parse the left side as an ordinary expression first: one token of lookahead
+        // cannot tell whether it is an assignment until we reach the '=' token.
+        Expr expr = equality();
+
+        // With no '=', the expression we already parsed is the whole expression.
+        if (match(EQUAL)) {
+            Token equals = previous();
+
+            // Parse the right side with assignment() again, so a = b = 3
+            // becomes a = (b = 3) instead of (a = b) = 3.
+            Expr value = assignment();
+
+            // A plain variable is a valid storage location; keep its name token
+            // instead of evaluating the variable's old value.
+            if (expr instanceof Expr.Variable) {
+                Token name = ((Expr.Variable) expr).name;
+                return new Expr.Assign(name, value);
+            }
+
+            // Other expressions, including (a), cannot receive a value.
+            // Report the bad target without synchronizing: the right side is parsed.
+            error(equals, "Invalid assignment target.");
+        }
+
+        return expr;
     }
 
     private Stmt printStatement() {
@@ -77,7 +106,7 @@ public class Parser {
     }
 
     private Expr expression(){
-        return equality();
+        return assignment();
     }
 
     // Parses == and !=, wrapping comparison expressions in binary expressions.

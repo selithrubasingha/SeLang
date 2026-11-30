@@ -96,12 +96,16 @@ public class Scanner {
             case '!' :
                     addToken(match('=')
                     ? TokenType.BANG_EQUAL : TokenType.BANG);
+                    break;
             case '=' : addToken(match('=')
                     ? TokenType.EQUAL_EQUAL : TokenType.EQUAL);
+                    break;
             case '<' :addToken(match('=')
                     ? TokenType.LESS_EQUAL : TokenType.LESS);
+                    break;
             case '>' : addToken(match('=')
                     ? TokenType.GREATER_EQUAL : TokenType.GREATER);
+                    break;
 
             // the '/' needs some special handling cause / is division and // is a comment
             case '/':
@@ -136,7 +140,6 @@ public class Scanner {
                 }else{
                     Lox.error(line , "Unexpected character. ");
                 }
-                Lox.error(line, "Unexpected character.");
                 break;
 
         }
@@ -152,8 +155,6 @@ public class Scanner {
        TokenType type = keywords.get(text);
        if (type == null) type = IDENTIFIER;
        addToken(type);
-
-       addToken(IDENTIFIER);
     }
 
     // simple helper functions
