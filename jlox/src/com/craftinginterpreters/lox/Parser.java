@@ -79,6 +79,7 @@ public class Parser {
        return new Stmt.If(condition , thenBranch , elseBranch);
     }
 
+
     private List<Stmt> block() {
        List<Stmt> statements = new java.util.ArrayList<>();
 
@@ -101,7 +102,7 @@ public class Parser {
     private Expr assignment() {
         // Parse the left side as an ordinary expression first: one token of lookahead
         // cannot tell whether it is an assignment until we reach the '=' token.
-        Expr expr = equality();
+        Expr expr = or();
 
         // With no '=', the expression we already parsed is the whole expression.
         if (match(EQUAL)) {
@@ -125,6 +126,33 @@ public class Parser {
 
         return expr;
     }
+
+    private Expr or() {
+
+        Expr expr = and();
+
+        while ( match(OR)){
+            Token operator = previous();
+            Expr right = and();
+            expr = new Expr.Logical(expr, operator, right);
+        }
+
+        return expr;
+        }
+
+    private Expr and() {
+
+        Expr expr = equality();
+
+        while (match(AND)){
+
+            Token operator = previous();
+            Expr right = equality();
+            expr = new Expr.Logical(expr , operator , right );
+        }
+
+        return expr;
+}
 
     private Stmt printStatement() {
        Expr value = expression();

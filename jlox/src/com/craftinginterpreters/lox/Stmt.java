@@ -4,16 +4,13 @@ import java.util.List;
 
 abstract class Stmt {
   interface Visitor<R> {
-    // Lets visitors handle a sequence of statements in a block.
     R visitBlockStmt(Block stmt);
     R visitExpressionStmt(Expression stmt);
     R visitIfStmt(If stmt);
     R visitPrintStmt(Print stmt);
-    // Lets visitors handle a variable declaration.
     R visitVarStmt(Var stmt);
   }
 
-  // Groups statements that execute within one block.
   static class Block extends Stmt {
     Block(List<Stmt> statements) {
       this.statements = statements;
@@ -70,21 +67,17 @@ abstract class Stmt {
     final Expr expression;
   }
 
-  // Represents a variable declaration with an optional initializer.
   static class Var extends Stmt {
-    // Stores the declared name and its initializer, when present.
     Var(Token name, Expr initializer) {
       this.name = name;
       this.initializer = initializer;
     }
 
-    // Dispatches this declaration to the visitor's variable handler.
     @Override
     <R> R accept(Visitor<R> visitor) {
       return visitor.visitVarStmt(this);
     }
 
-    // Keeps the declaration data available to statement visitors.
     final Token name;
     final Expr initializer;
   }
