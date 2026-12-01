@@ -1,5 +1,6 @@
 package com.craftinginterpreters.lox;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static com.craftinginterpreters.lox.TokenType.*;
@@ -67,6 +68,62 @@ public class Parser {
     }
 
     private Stmt forStatement() {
+        // The three clauses of a for loop start after its opening parenthesis.
+        consume(LEFT_PAREN, "Expect '(' after 'for'.");
+
+        // The initializer runs once before the loop; it may be absent.
+        Stmt initializer;
+        if (match(SEMICOLON)) {
+            // An immediate ';' means there is no initializer.
+            initializer = null;
+        } else if (match(VAR)) {
+            // Parse a variable declaration such as "var i = 0;".
+            initializer = varDeclaration();
+        } else {
+            // Otherwise parse an expression statement such as "i = 0;".
+            initializer = expressionStatement();
+        }
+
+        // The condition is optional and is checked before every iteration.
+        Expr condition = null;
+        if (!check(SEMICOLON)) {
+            // Read the condition only when the next token is not its closing ';'.
+            condition = expression();
+        }
+
+        // Finish the condition clause, even when the condition was omitted.
+        consume(SEMICOLON, "Expect ';' after loop condition.");
+
+        // The increment is optional and runs after each execution of the body.
+        Expr increment = null;
+        if (!check(RIGHT_PAREN)) {
+            // Parse an increment such as "i = i + 1" when one is present.
+            increment = expression();
+        }
+        // The closing parenthesis ends the for loop's clauses.
+        consume(RIGHT_PAREN, "Expect ')' after for clauses.");
+
+        // Parse one statement as the body. A '{' makes statement() return a
+        // Stmt.Block containing every statement between the braces.
+        Stmt body = statement();
+        if (increment != null) {
+            // Wrap the entire body and then the increment in a new block.
+            // If body is already a block, it becomes the first child of this one.
+            body = new Stmt.Block(Arrays.asList(body, new Stmt.Expression(increment)));
+        }
+
+        // No condition means the loop continues until something else stops it.
+        if (condition == null) condition = new Expr.Literal(true);
+
+        // Reuse while loop execution: check the condition, then run the body.
+        body = new Stmt.While(condition, body);
+
+        // Put the initializer before the while loop in an outer block so its
+        // variables are scoped to this for loop.
+        if (initializer != null) body = new Stmt.Block(Arrays.asList(initializer, body));
+
+        // Return the equivalent block/while tree; no separate For node is needed.
+        return body;
     }
 
     private Stmt ifStatement() {
@@ -77,11 +134,7 @@ public class Parser {
        Stmt thenBranch = statement();
        Stmt elseBranch = null;
 
-       if (match(ELSE)) {
-           elseBranch = statement();
-       }
-
-       return new Stmt.If(condition , thenBranch , elseBranch);
+       if (match(ELSE)) { elseBranch = statement(); } return new Stmt.If(condition , thenBranch , elseBranch);
     }
 
     private Stmt whileStatement() {
