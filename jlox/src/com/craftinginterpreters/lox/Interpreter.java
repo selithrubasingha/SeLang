@@ -271,6 +271,13 @@ public class Interpreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
         return null;
     }
 
+    @Override
+    public Void visitReturnStmt(Stmt.Return stmt) {
+        Object value = null;
+        if (stmt.value != null) value = evaluate(stmt.value);
+        throw new Return(value);
+    }
+
     // Evaluates the optional initializer and stores the declared variable in the environment.
     @Override
     public Void visitVarStmt(Stmt.Var stmt) {
