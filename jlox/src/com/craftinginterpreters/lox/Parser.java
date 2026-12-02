@@ -7,6 +7,7 @@ import java.util.List;
 import static com.craftinginterpreters.lox.TokenType.*;
 
 
+
 public class Parser {
 
     private static class ParseError extends RuntimeException {}
@@ -34,6 +35,7 @@ public class Parser {
 
         try {
 
+            if (match(FUN)) return function("function");
             if (match(VAR)) return varDeclaration();
 
             return statement();
@@ -42,6 +44,35 @@ public class Parser {
             return null;
         }
 
+    }
+
+    private Stmt.Function function(String kind) {
+
+        Token name = consume(IDENTIFIER, "Expect " + kind + " name.");
+
+        consume( LEFT_PAREN, "Expect '(' after " + kind + " name.");
+
+        List<Token> parameters = new ArrayList<>();
+
+        if (!check(RIGHT_PAREN)){
+            do {
+                if (parameters.size() >= 255 ){
+                    error(peek() , "Can't have more than 255 parameters. ");
+                }
+
+                parameters.add(
+                        consume( IDENTIFIER, "Expect parameter name."));
+
+            }while (match(COMMA));
+        }
+
+        consume(RIGHT_PAREN , "Expect ')' after parameters. ");
+
+        consume(LEFT_BRACE , "Expect '{' before " + kind + " body.");
+
+        List<Stmt> body = block();
+
+        return new Stmt.Function(name , parameters , body);
     }
 
     // Builds a variable statement with an optional initializer and required semicolon.
