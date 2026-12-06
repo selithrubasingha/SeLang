@@ -239,10 +239,11 @@ public class Interpreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
         return null;
     }
 
+    // Capture the current scope when declaring a function so it can use surrounding variables later.
     @Override
     public Void visitFunctionStmt(Stmt.Function stmt) {
 
-        LoxFunction function = new LoxFunction(stmt);
+        LoxFunction function = new LoxFunction(stmt , environment);
 
         environment.define(stmt.name.lexeme , function);
 
