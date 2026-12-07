@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Stack;
 
 // Walks the syntax tree to track lexical scopes before interpretation.
-// Most visitor methods are still placeholders while resolution is being built.
+// Records lexical distances for local variable reads and assignments.
 public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
 
     private final Interpreter interpreter;
@@ -27,33 +27,49 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
         return null;
     }
 
+    // Resolves both operands of a binary expression.
     @Override
     public Void visitBinaryExpr(Expr.Binary expr) {
+        resolve(expr.left);
+        resolve(expr.right);
         return null;
     }
 
+    // Resolves the callee and every argument expression.
     @Override
     public Void visitCallExpr(Expr.Call expr) {
+        resolve(expr.callee);
+        for (Expr argument : expr.arguments) {
+            resolve(argument);
+        }
         return null;
     }
 
+    // Resolves the expression inside parentheses.
     @Override
     public Void visitGroupingExpr(Expr.Grouping expr) {
+        resolve(expr.expression);
         return null;
     }
 
+    // Literals contain no names or child expressions to resolve.
     @Override
     public Void visitLiteralExpr(Expr.Literal expr) {
         return null;
     }
 
+    // Resolves both operands even if runtime evaluation may short-circuit.
     @Override
     public Void visitLogicalExpr(Expr.Logical expr) {
+        resolve(expr.left);
+        resolve(expr.right);
         return null;
     }
 
+    // Resolves the unary operand.
     @Override
     public Void visitUnaryExpr(Expr.Unary expr) {
+        resolve(expr.right);
         return null;
     }
 
@@ -117,9 +133,10 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
         expr.accept(this);
     }
 
-    // These statement visitors are placeholders until their child nodes are resolved.
+    // Resolves the expression evaluated by this statement.
     @Override
     public Void visitExpressionStmt(Stmt.Expression stmt) {
+        resolve(stmt.expression);
         return null;
     }
 
@@ -132,18 +149,28 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
         return null;
     }
 
+    // Resolves the condition and both possible branches.
     @Override
     public Void visitIfStmt(Stmt.If stmt) {
+        resolve(stmt.condition);
+        resolve(stmt.thenBranch);
+        if (stmt.elseBranch != null) resolve(stmt.elseBranch);
         return null;
     }
 
+    // Resolves the expression printed by this statement.
     @Override
     public Void visitPrintStmt(Stmt.Print stmt) {
+        resolve(stmt.expression);
         return null;
     }
 
+    // Resolves a return value when one is present.
     @Override
     public Void visitReturnStmt(Stmt.Return stmt) {
+        if (stmt.value != null) {
+            resolve(stmt.value);
+        }
         return null;
     }
 
@@ -189,8 +216,11 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
         scope.put(name.lexeme, false);
     }
 
+    // Resolves the loop condition and body once during static analysis.
     @Override
     public Void visitWhileStmt(Stmt.While stmt) {
+        resolve(stmt.condition);
+        resolve(stmt.body);
         return null;
     }
 }
