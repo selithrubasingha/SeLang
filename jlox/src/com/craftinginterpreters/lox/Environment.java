@@ -28,6 +28,11 @@ public class Environment {
         return ancestor(distance).values.get(name);
     }
 
+    // Writes a name in the environment at its statically resolved distance.
+    void assignAt(int distance, Token name, Object value) {
+        ancestor(distance).values.put(name.lexeme, value);
+    }
+
     // Walks a fixed number of enclosing links to reach a resolved scope.
     Environment ancestor(int distance) {
         Environment environment = this;

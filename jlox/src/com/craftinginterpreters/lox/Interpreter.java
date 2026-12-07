@@ -54,11 +54,16 @@ public class Interpreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
         return object.toString();
     }
 
-    // Evaluates the new value, stores it in an existing variable, and returns it.
+    // Evaluates a new value and assigns it in the resolved local scope or globals.
     @Override
     public Object visitAssignExpr(Expr.Assign expr) {
         Object value = evaluate(expr.value);
-        environment.assign(expr.name, value);
+        Integer distance = locals.get(expr);
+        if (distance != null) {
+            environment.assignAt(distance, expr.name, value);
+        } else {
+            globals.assign(expr.name, value);
+        }
         return value;
     }
 
