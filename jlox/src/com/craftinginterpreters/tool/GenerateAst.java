@@ -25,6 +25,8 @@ public class GenerateAst {
                 // Property reads and writes keep the receiver expression and property name.
                 "Get : Expr object , Token name",
                 "Set : Expr object , Token name , Expr value",
+                // A this expression keeps its keyword token for scope and error reporting.
+                "This : Token keyword",
                 "Grouping : Expr expression",
                 "Literal  : Object value",
                 "Logical  : Expr left, Token operator, Expr right",

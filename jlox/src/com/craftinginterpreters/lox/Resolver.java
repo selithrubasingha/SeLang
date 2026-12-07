@@ -28,6 +28,14 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
         METHOD
     }
 
+    // Tracks whether this is allowed in the current declaration context.
+    private enum ClassType {
+        NONE ,
+        CLASS
+    }
+
+    private ClassType currentClass = ClassType.NONE;
+
 
     // Resolves the assigned value before locating the variable being written.
     @Override
@@ -68,6 +76,19 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
         resolve(expr.value);
         resolve(expr.object);
 
+        return null;
+    }
+
+    // Resolves this to the instance binding supplied by its enclosing class.
+    @Override
+    public Void visitThisExpr(Expr.This expr) {
+
+        if (currentClass == ClassType.NONE) {
+            Lox.error(expr.keyword , "Can't use 'this' outside of a class.");
+            return null;
+        }
+
+        resolveLocal(expr , expr.keyword);
         return null;
     }
 
@@ -123,14 +144,26 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
     @Override
     public Void visitClassStmt(Stmt.Class stmt) {
 
+        // Save the outer class context so nested declarations restore it afterward.
+        ClassType enclosingClass = currentClass;
+        currentClass = ClassType.CLASS;
+
         declare(stmt.name);
         define(stmt.name);
+
+        // A method's parameter scope is nested inside a scope containing this.
+        beginScope();
+        scopes.peek().put("this",true);
 
         // Each method gets its own parameter scope inside the class declaration.
         for (Stmt.Function method : stmt.methods) {
             FunctionType declaration = FunctionType.METHOD;
             resolveFunction(method, declaration);
         }
+
+        endScope();
+
+        currentClass = enclosingClass;
         return null;
     }
 

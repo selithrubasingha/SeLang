@@ -28,7 +28,8 @@ public class LoxInstance {
 
         // Fields shadow methods with the same name on the class.
         LoxFunction method = klass.findMethod(name.lexeme);
-        if (method != null) return method;
+        // Return a method bound to this instance when no field shadows it.
+        if (method != null) return method.bind(this);
 
         throw new RuntimeError(name , "Undefined property '" + name.lexeme + "'.");
     }

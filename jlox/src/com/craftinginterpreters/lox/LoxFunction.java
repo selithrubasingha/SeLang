@@ -41,4 +41,13 @@ public class LoxFunction implements LoxCallable{
     public String toString() {
         return "<fn "+declaration.name.lexeme + ">";
     }
+
+    // Binds this method to its original receiver, even if called through another variable.
+    public LoxFunction bind(LoxInstance instance) {
+
+        // Put this between the method's parameter scope and its declaration closure.
+        Environment environment = new Environment(closure);
+        environment.define("this" , instance);
+        return new LoxFunction(declaration  , environment);
+    }
 }

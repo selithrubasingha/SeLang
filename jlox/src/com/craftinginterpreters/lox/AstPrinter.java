@@ -45,6 +45,12 @@ class AstPrinter implements Expr.Visitor<String> {
         return parenthesize("set " + expr.name.lexeme, expr.object, expr.value);
     }
 
+    // Prints the instance reference used by a method.
+    @Override
+    public String visitThisExpr(Expr.This expr) {
+        return expr.keyword.lexeme;
+    }
+
     @Override
     public String visitGroupingExpr(Expr.Grouping expr) {
         return parenthesize("group", expr.expression);

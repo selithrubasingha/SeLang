@@ -411,6 +411,9 @@ public class Parser {
            return new Expr.Grouping(expr);
        }
 
+       // Preserve the keyword so the resolver can check where this is used.
+       if (match(THIS)) return new Expr.This(previous());
+
        // Turns an identifier into a variable expression for later evaluation.
        if (match(IDENTIFIER)){
            return new Expr.Variable(previous());

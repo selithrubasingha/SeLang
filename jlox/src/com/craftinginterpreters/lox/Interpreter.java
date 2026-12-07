@@ -164,6 +164,12 @@ public class Interpreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
         return value;
     }
 
+    // Reads this from the method's bound instance environment.
+    @Override
+    public Object visitThisExpr(Expr.This expr) {
+        return lookUpVariable(expr.keyword , expr);
+    }
+
     private boolean isEqual(Object a , Object b ){
         if (a==null && b==null) return true;
         if (a==null ) return false;
