@@ -7,10 +7,15 @@ public class LoxFunction implements LoxCallable{
     private final Stmt.Function declaration;
     // Keep the declaration scope alive for references made inside this function.
     private final Environment closure;
+    // Distinguishes init methods from ordinary functions with the same name.
+    private final boolean isInitializer;
 
-    public LoxFunction(Stmt.Function declaration, Environment closure) {
+    // Retains the declaration, its lexical scope, and its initializer role.
+    public LoxFunction(Stmt.Function declaration, Environment closure,
+                       boolean isInitializer) {
         this.declaration = declaration;
         this.closure = closure;
+        this.isInitializer = isInitializer;
     }
 
     @Override
@@ -26,9 +31,13 @@ public class LoxFunction implements LoxCallable{
         try {
             interpreter.executeBlock(declaration.body, environment);
         } catch (Return returnValue) {
+            // An early return from init still yields the instance being initialized.
+            if (isInitializer) return closure.getAt(0, "this");
             return returnValue.value;
         }
 
+        // Falling off the end of init also yields the instance instead of nil.
+        if (isInitializer) return closure.getAt(0, "this");
         return null;
     }
 
@@ -48,6 +57,6 @@ public class LoxFunction implements LoxCallable{
         // Put this between the method's parameter scope and its declaration closure.
         Environment environment = new Environment(closure);
         environment.define("this" , instance);
-        return new LoxFunction(declaration  , environment);
+        return new LoxFunction(declaration, environment, isInitializer);
     }
 }

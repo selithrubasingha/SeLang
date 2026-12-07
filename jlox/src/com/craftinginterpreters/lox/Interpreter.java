@@ -280,7 +280,9 @@ public class Interpreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
         // Share one method table across instances, with each function closing over this scope.
         Map<String, LoxFunction> methods = new HashMap<>();
         for (Stmt.Function method : stmt.methods) {
-            LoxFunction function = new LoxFunction(method, environment);
+            // Only an init method on a class receives initializer return behavior.
+            LoxFunction function = new LoxFunction(method, environment,
+                    method.name.lexeme.equals("init"));
             methods.put(method.name.lexeme, function);
         }
         LoxClass klass = new LoxClass(stmt.name.lexeme, methods);
@@ -317,7 +319,8 @@ public class Interpreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
     @Override
     public Void visitFunctionStmt(Stmt.Function stmt) {
 
-        LoxFunction function = new LoxFunction(stmt , environment);
+        // A standalone function named init is still an ordinary function.
+        LoxFunction function = new LoxFunction(stmt, environment, false);
 
         environment.define(stmt.name.lexeme , function);
 
