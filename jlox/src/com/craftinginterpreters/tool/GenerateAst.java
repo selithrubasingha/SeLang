@@ -22,6 +22,9 @@ public class GenerateAst {
                 "Assign   : Token name, Expr value",
                 "Binary   : Expr left, Token operator, Expr right",
                 "Call      : Expr callee , Token paren , List<Expr> arguments",
+                // Property reads and writes keep the receiver expression and property name.
+                "Get : Expr object , Token name",
+                "Set : Expr object , Token name , Expr value",
                 "Grouping : Expr expression",
                 "Literal  : Object value",
                 "Logical  : Expr left, Token operator, Expr right",

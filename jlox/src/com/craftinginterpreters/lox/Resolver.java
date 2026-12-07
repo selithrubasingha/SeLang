@@ -54,6 +54,13 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
         return null;
     }
 
+    // Resolves the receiver expression; the property name is not a local variable.
+    @Override
+    public Void visitGetExpr(Expr.Get expr) {
+        resolve(expr.object);
+        return null;
+    }
+
     // Resolves the expression inside parentheses.
     @Override
     public Void visitGroupingExpr(Expr.Grouping expr) {
