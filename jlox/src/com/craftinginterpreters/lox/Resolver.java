@@ -21,10 +21,11 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
     }
 
 
-    // Distinguishes top-level code, functions, and methods during resolution.
+    // Distinguishes top-level code, functions, initializers, and methods.
     private enum FunctionType {
         NONE ,
         FUNCTION,
+        INITIALIZER,
         METHOD
     }
 
@@ -158,6 +159,10 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
         // Each method gets its own parameter scope inside the class declaration.
         for (Stmt.Function method : stmt.methods) {
             FunctionType declaration = FunctionType.METHOD;
+            // Only a method named init has initializer return rules.
+            if (method.name.lexeme.equals("init")) {
+                declaration = FunctionType.INITIALIZER;
+            }
             resolveFunction(method, declaration);
         }
 
@@ -247,7 +252,7 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
         return null;
     }
 
-    // Rejects top-level returns and resolves a return value when one is present.
+    // Rejects invalid returns and resolves a return value when one is present.
     @Override
     public Void visitReturnStmt(Stmt.Return stmt) {
 
@@ -255,6 +260,10 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
             Lox.error(stmt.keyword , "Can't return from top-level code. ");
         }
         if (stmt.value != null) {
+            // Initializers may exit early but cannot replace their instance with a value.
+            if (currentFunction == FunctionType.INITIALIZER) {
+                Lox.error(stmt.keyword, "Can't return a value from an initializer.");
+            }
             resolve(stmt.value);
         }
         return null;
