@@ -55,8 +55,14 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
         return null;
     }
 
+    // Rejects reading a local variable during its own initializer and records its scope.
     @Override
     public Void visitVariableExpr(Expr.Variable expr) {
+        if (!scopes.isEmpty() &&
+                scopes.peek().get(expr.name.lexeme) == Boolean.FALSE) {
+            Lox.error(expr.name, "Can't read local variable in its own initializer.");
+        }
+        resolveLocal(expr, expr.name);
         return null;
     }
 
@@ -143,6 +149,17 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
         if (scopes.isEmpty()) return ;
 
         scopes.peek().put(name.lexeme , true);
+    }
+
+    // Records how many enclosing scopes separate an expression from its local name.
+    private void resolveLocal(Expr expr, Token name) {
+        // Search from the innermost scope; an absent name remains a global lookup.
+        for (int i = scopes.size() - 1; i >= 0; i--) {
+            if (scopes.get(i).containsKey(name.lexeme)) {
+                interpreter.resolve(expr, scopes.size() - 1 - i);
+                return;
+            }
+        }
     }
 
     // Records a local name before resolving its initializer to detect self-reference later.
