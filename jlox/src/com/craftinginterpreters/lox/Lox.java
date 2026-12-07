@@ -55,14 +55,18 @@ public class Lox {
         }
     }
 
-    // The two methods above use run(), which will eventually call our scanner.
+    // Scans, parses, resolves local names, then interprets a source program.
     private static void run(String source) {
        List<Token> tokens = new Scanner(source).scanTokens();
        Parser parser = new Parser(tokens);
        List<Stmt> statements = parser.parse();
 
-       //stop if there is and syntax error
+        // Syntax errors prevent resolution and execution of an invalid tree.
         if (hadError) return ;
+
+        // Record lexical distances before runtime lookups use them.
+        Resolver resolver = new Resolver(interpreter);
+        resolver.resolve(statements);
 
         interpreter.interpret(statements);
 
