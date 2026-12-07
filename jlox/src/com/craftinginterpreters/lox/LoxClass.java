@@ -30,17 +30,23 @@ public class LoxClass implements LoxCallable{
         return name;
     }
 
-    // Calling a class creates a fresh instance of that class.
+    // Calling a class creates an instance and runs its init method when present.
     @Override
     public Object call(Interpreter interpreter, List<Object> arguments) {
         LoxInstance instance = new LoxInstance(this);
-
+        // Bind init so its this value refers to the new instance.
+        LoxFunction initializer = findMethod("init");
+        if (initializer != null) {
+            initializer.bind(instance).call(interpreter, arguments);
+        }
         return instance;
     }
 
-    // Classes currently take no constructor arguments.
+    // A class accepts the same arguments as init, or none when init is absent.
     @Override
     public int arity() {
-        return 0;
+        LoxFunction initializer = findMethod("init");
+        if (initializer == null) return 0;
+        return initializer.arity();
     }
 }
