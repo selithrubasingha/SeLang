@@ -23,6 +23,20 @@ public class Environment {
         values.put(name , value );
     }
 
+    // Reads a name from the environment at its statically resolved distance.
+    Object getAt(int distance, String name) {
+        return ancestor(distance).values.get(name);
+    }
+
+    // Walks a fixed number of enclosing links to reach a resolved scope.
+    Environment ancestor(int distance) {
+        Environment environment = this;
+        for (int i = 0; i < distance; i++) {
+            environment = environment.enclosing;
+        }
+        return environment;
+    }
+
     // Updates an existing variable or reports an undefined name.
     void assign(Token name, Object value) {
         if (values.containsKey(name.lexeme)) {

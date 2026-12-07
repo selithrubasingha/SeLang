@@ -1,12 +1,16 @@
 package com.craftinginterpreters.lox;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class Interpreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
 
 
     final Environment globals = new Environment();
     private Environment environment = globals;
+    // Stores the number of enclosing scopes between each local expression and its declaration.
+    private final Map<Expr  , Integer> locals = new HashMap<>();
 
     Interpreter( ) {
         globals.define("clock", new LoxCallable() {
@@ -185,10 +189,21 @@ public class Interpreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
         return null;
     }
 
-    // Looks up the variable's current value, reporting an error if it is undefined.
+    // Reads a variable from its resolved local scope or directly from globals.
     @Override
     public Object visitVariableExpr(Expr.Variable expr) {
-        return environment.get(expr.name);
+        return lookUpVariable(expr.name, expr);
+    }
+
+    // Uses the resolver's recorded distance to find the environment for a variable.
+    private Object lookUpVariable(Token name, Expr expr) {
+        Integer distance = locals.get(expr);
+        if (distance != null) {
+            return environment.getAt(distance, name.lexeme);
+        } else {
+            // Expressions without a local distance refer to global variables.
+            return globals.get(name);
+        }
     }
 
     private void checkNumberOperand(Token operator, Object operand) {
@@ -297,5 +312,10 @@ public class Interpreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
             execute(stmt.body);
         }
         return null;
+    }
+
+    // Records the lexical distance found by the resolver for this expression.
+    public void resolve(Expr expr, int depth) {
+        locals.put(expr , depth);
     }
 }
