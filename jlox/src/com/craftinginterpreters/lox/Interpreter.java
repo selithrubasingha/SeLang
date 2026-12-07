@@ -271,7 +271,13 @@ public class Interpreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
 
         // Reserve the name first so the class can refer to itself as methods are added.
         environment.define(stmt.name.lexeme , null);
-        LoxClass klass = new LoxClass(stmt.name.lexeme);
+        // Share one method table across instances, with each function closing over this scope.
+        Map<String, LoxFunction> methods = new HashMap<>();
+        for (Stmt.Function method : stmt.methods) {
+            LoxFunction function = new LoxFunction(method, environment);
+            methods.put(method.name.lexeme, function);
+        }
+        LoxClass klass = new LoxClass(stmt.name.lexeme, methods);
         environment.assign(stmt.name , klass);
 
 
