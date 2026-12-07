@@ -19,9 +19,11 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
     }
 
 
-    // Expression visitors are placeholders and do not yet inspect child expressions.
+    // Resolves the assigned value before locating the variable being written.
     @Override
     public Void visitAssignExpr(Expr.Assign expr) {
+        resolve(expr.value);
+        resolveLocal(expr, expr.name);
         return null;
     }
 
