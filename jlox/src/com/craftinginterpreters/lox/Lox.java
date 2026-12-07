@@ -68,6 +68,9 @@ public class Lox {
         Resolver resolver = new Resolver(interpreter);
         resolver.resolve(statements);
 
+        // Resolver errors make the syntax tree unsafe to execute.
+        if (hadError) return;
+
         interpreter.interpret(statements);
 
     }
