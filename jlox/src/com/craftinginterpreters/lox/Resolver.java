@@ -21,10 +21,11 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
     }
 
 
-    // Distinguishes top-level code from function bodies during resolution.
+    // Distinguishes top-level code, functions, and methods during resolution.
     private enum FunctionType {
         NONE ,
-        FUNCTION
+        FUNCTION,
+        METHOD
     }
 
 
@@ -118,14 +119,18 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
         return null;
     }
 
-    // Makes the class name available in its surrounding lexical scope.
+    // Binds the class name and resolves every method as a function body.
     @Override
     public Void visitClassStmt(Stmt.Class stmt) {
 
         declare(stmt.name);
         define(stmt.name);
 
-
+        // Each method gets its own parameter scope inside the class declaration.
+        for (Stmt.Function method : stmt.methods) {
+            FunctionType declaration = FunctionType.METHOD;
+            resolveFunction(method, declaration);
+        }
         return null;
     }
 
