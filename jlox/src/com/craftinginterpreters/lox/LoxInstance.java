@@ -20,11 +20,15 @@ public class LoxInstance {
         return klass.name + " instance";
     }
 
-    // Returns an existing field or reports a missing property at its source token.
+    // Reads an instance field first, then a class method, or reports a missing property.
     Object get(Token name){
         if (fields.containsKey(name.lexeme)){
             return fields.get(name.lexeme);
         }
+
+        // Fields shadow methods with the same name on the class.
+        LoxFunction method = klass.findMethod(name.lexeme);
+        if (method != null) return method;
 
         throw new RuntimeError(name , "Undefined property '" + name.lexeme + "'.");
     }
