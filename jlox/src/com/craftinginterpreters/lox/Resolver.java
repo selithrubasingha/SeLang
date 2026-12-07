@@ -102,6 +102,17 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
         return null;
     }
 
+    // Makes the class name available in its surrounding lexical scope.
+    @Override
+    public Void visitClassStmt(Stmt.Class stmt) {
+
+        declare(stmt.name);
+        define(stmt.name);
+
+
+        return null;
+    }
+
     // Removes the scope after all statements in its block have been resolved.
     private void endScope() {
        scopes.pop();
