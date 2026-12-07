@@ -95,6 +95,18 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
        }
     }
 
+    // Resolves parameters and the body inside a scope local to this function.
+    private void resolveFunction(Stmt.Function function) {
+        beginScope();
+        // Parameters are defined before the body so its statements can read them.
+        for (Token param : function.params) {
+            declare(param);
+            define(param);
+        }
+        resolve(function.body);
+        endScope();
+    }
+
     // Dispatches a statement to its resolver visitor.
     private void resolve(Stmt stmt){
         stmt.accept(this);
@@ -111,8 +123,12 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
         return null;
     }
 
+    // Binds the function name early so its body can refer to itself recursively.
     @Override
     public Void visitFunctionStmt(Stmt.Function stmt) {
+        declare(stmt.name);
+        define(stmt.name);
+        resolveFunction(stmt);
         return null;
     }
 
