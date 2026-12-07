@@ -150,6 +150,20 @@ public class Interpreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
 
     }
 
+    // Assigns a field on an instance and returns the assigned value.
+    @Override
+    public Object visitSetExpr(Expr.Set expr) {
+        Object object = evaluate(expr.object);
+
+        if (!(object instanceof LoxInstance)){
+            throw new RuntimeError(expr.name , "Only instances have fields.");
+        }
+
+        Object value = evaluate(expr.value);
+        ((LoxInstance)object).set(expr.name , value);
+        return value;
+    }
+
     private boolean isEqual(Object a , Object b ){
         if (a==null && b==null) return true;
         if (a==null ) return false;

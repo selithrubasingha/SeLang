@@ -61,6 +61,15 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
         return null;
     }
 
+    // Resolves both the value and receiver used by a property write.
+    @Override
+    public Void visitSetExpr(Expr.Set expr) {
+        resolve(expr.value);
+        resolve(expr.object);
+
+        return null;
+    }
+
     // Resolves the expression inside parentheses.
     @Override
     public Void visitGroupingExpr(Expr.Grouping expr) {

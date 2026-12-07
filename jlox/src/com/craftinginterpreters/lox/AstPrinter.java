@@ -33,6 +33,18 @@ class AstPrinter implements Expr.Visitor<String> {
         return builder.append(")").toString();
     }
 
+    // Shows a property read with its receiver and property name.
+    @Override
+    public String visitGetExpr(Expr.Get expr) {
+        return parenthesize("get " + expr.name.lexeme, expr.object);
+    }
+
+    // Shows a property write with its receiver, property name, and value.
+    @Override
+    public String visitSetExpr(Expr.Set expr) {
+        return parenthesize("set " + expr.name.lexeme, expr.object, expr.value);
+    }
+
     @Override
     public String visitGroupingExpr(Expr.Grouping expr) {
         return parenthesize("group", expr.expression);

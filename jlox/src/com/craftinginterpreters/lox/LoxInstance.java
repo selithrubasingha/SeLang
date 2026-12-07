@@ -28,4 +28,9 @@ public class LoxInstance {
 
         throw new RuntimeError(name , "Undefined property '" + name.lexeme + "'.");
     }
+
+    // Stores or replaces a field on this instance.
+    void set(Token name , Object value){
+        fields.put(name.lexeme , value);
+    }
 }
