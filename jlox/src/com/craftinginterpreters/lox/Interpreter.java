@@ -145,7 +145,7 @@ public class Interpreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
             return ((LoxInstance) object).get(expr.name);
         }
 
-        throw new RuntimeError(expr.name , "Only instances have properties");
+        throw new RuntimeError(expr.name , "Only instances have properties.");
 
 
     }
@@ -178,7 +178,7 @@ public class Interpreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
          LoxFunction method = superclass.findMethod(expr.method.lexeme);
 
          if (method == null){
-             throw new RuntimeError(expr.method , "Undefined property" + expr.method.lexeme + "'.");
+             throw new RuntimeError(expr.method , "Undefined property '" + expr.method.lexeme + "'.");
          }
 
          // Keep the current receiver even if the returned method is called later.
@@ -302,7 +302,7 @@ public class Interpreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
             superclass = evaluate(stmt.superclass);
 
             if (!(superclass instanceof LoxClass)){
-                throw new RuntimeError(stmt.superclass.name , "Superclass must be a class");
+                throw new RuntimeError(stmt.superclass.name , "Superclass must be a class.");
             }
         }
 

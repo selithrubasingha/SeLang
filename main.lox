@@ -1,0 +1,7 @@
+print "Hello, World!";
+print "Welcome to SeLang!";
+
+var x = 10;
+var y = 20;
+
+print x + y;

@@ -58,6 +58,10 @@ public class Lox {
     // Scans, parses, resolves local names, then interprets a source program.
     private static void run(String source) {
        List<Token> tokens = new Scanner(source).scanTokens();
+
+       // Stop before parsing an incomplete token stream after a scanner error.
+       if (hadError) return;
+
        Parser parser = new Parser(tokens);
        List<Stmt> statements = parser.parse();
 

@@ -87,7 +87,7 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
 
         // Reject super before runtime lookup when no superclass binding can exist.
         if (currentClass == ClassType.NONE){
-            Lox.error(expr.keyword , " Can't use 'super' outside of a class .");
+            Lox.error(expr.keyword , "Can't use 'super' outside of a class.");
         } else if (currentClass != ClassType.SUBCLASS) {
             Lox.error(expr.keyword , "Can't use 'super' in a class with no superclass. ");
         }
