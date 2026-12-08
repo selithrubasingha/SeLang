@@ -45,6 +45,12 @@ class AstPrinter implements Expr.Visitor<String> {
         return parenthesize("set " + expr.name.lexeme, expr.object, expr.value);
     }
 
+    // Shows which superclass method is selected by a super expression.
+    @Override
+    public String visitSuperExpr(Expr.Super expr) {
+        return parenthesize("super " + expr.method.lexeme);
+    }
+
     // Prints the instance reference used by a method.
     @Override
     public String visitThisExpr(Expr.This expr) {
