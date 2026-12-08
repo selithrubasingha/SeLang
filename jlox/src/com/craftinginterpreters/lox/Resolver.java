@@ -29,10 +29,11 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
         METHOD
     }
 
-    // Tracks whether this is allowed in the current declaration context.
+    // Distinguishes ordinary classes from subclasses to validate this and super.
     private enum ClassType {
         NONE ,
         CLASS ,
+        SUBCLASS
     }
 
     private ClassType currentClass = ClassType.NONE;
@@ -83,6 +84,13 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
     // Records the lexical distance to super for the interpreter's environment lookup.
     @Override
     public Void visitSuperExpr(Expr.Super expr) {
+
+        // Reject super before runtime lookup when no superclass binding can exist.
+        if (currentClass == ClassType.NONE){
+            Lox.error(expr.keyword , " Can't use 'super' outside of a class .");
+        } else if (currentClass != ClassType.SUBCLASS) {
+            Lox.error(expr.keyword , "Can't use 'super' in a class with no superclass. ");
+        }
 
         resolveLocal(expr , expr.keyword);
         return null;
@@ -165,6 +173,8 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
         }
 
         if (stmt.superclass != null){
+            // Methods and their nested functions may use super only in a subclass.
+            currentClass = ClassType.SUBCLASS;
             resolve(stmt.superclass);
         }
 
