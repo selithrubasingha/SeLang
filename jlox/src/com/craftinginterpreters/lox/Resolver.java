@@ -80,6 +80,14 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
         return null;
     }
 
+    // Records the lexical distance to super for the interpreter's environment lookup.
+    @Override
+    public Void visitSuperExpr(Expr.Super expr) {
+
+        resolveLocal(expr , expr.keyword);
+        return null;
+    }
+
     // Resolves this to the instance binding supplied by its enclosing class.
     @Override
     public Void visitThisExpr(Expr.This expr) {
@@ -160,6 +168,13 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
             resolve(stmt.superclass);
         }
 
+        // Match the runtime super environment outside the this and parameter scopes.
+        if (stmt.superclass!= null){
+            beginScope();
+            scopes.peek().put("super" , true);
+
+        }
+
         // A method's parameter scope is nested inside a scope containing this.
         beginScope();
         scopes.peek().put("this",true);
@@ -175,6 +190,9 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
         }
 
         endScope();
+
+        // Discard the super scope only when this class declaration introduced one.
+        if (stmt.superclass != null) endScope();
 
         currentClass = enclosingClass;
         return null;

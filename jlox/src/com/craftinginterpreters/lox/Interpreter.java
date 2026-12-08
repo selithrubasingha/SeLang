@@ -164,6 +164,16 @@ public class Interpreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
         return value;
     }
 
+    // Uses the resolver's lexical distance to find the captured superclass.
+    @Override
+    public Object visitSuperExpr(Expr.Super expr) {
+         int distance = locals.get(expr);
+
+         LoxClass superclass = (LoxClass) environment.getAt( distance , "super");
+
+         // TODO: Find the requested method, bind it to this, and return it.
+    }
+
     // Reads this from the method's bound instance environment.
     @Override
     public Object visitThisExpr(Expr.This expr) {
@@ -289,6 +299,13 @@ public class Interpreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
 
         // Reserve the name first so the class can refer to itself as methods are added.
         environment.define(stmt.name.lexeme , null);
+        // Methods capture this environment so super refers to the declared superclass.
+        if (stmt.superclass !=null){
+            environment = new Environment(environment);
+            environment.define("super",superclass);
+        }
+
+
         // Share one method table across instances, with each function closing over this scope.
         Map<String, LoxFunction> methods = new HashMap<>();
         for (Stmt.Function method : stmt.methods) {
@@ -298,6 +315,11 @@ public class Interpreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
             methods.put(method.name.lexeme, function);
         }
         LoxClass klass = new LoxClass(stmt.name.lexeme,(LoxClass)superclass ,  methods);
+
+        // Restore the enclosing scope; method closures keep the super environment alive.
+        if (superclass != null){
+            environment = environment.enclosing;
+        }
         environment.assign(stmt.name , klass);
 
 
