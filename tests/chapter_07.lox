@@ -1,0 +1,109 @@
+// Chapter 7: independent SeLang regression cases.
+// Run with: python3 tests/run_tests.py --chapter 7
+// The runner splits cases at test markers; do not execute this collection as one program.
+
+// test: 03_arithmetic
+// exit: 0
+// expect: 15
+// expect: 5
+// expect: 50
+// expect: 2
+// expect: -10
+// expect: 10
+// expect: 13
+// expect: 3.5
+// expect: 5
+
+print 10 + 5;
+print 10 - 5;
+print 10 * 5;
+print 10 / 5;
+print -10;
+print -(-10);
+print 10.5 + 2.5;
+print 7 / 2;
+print 100 / (5 * 4);
+
+// test: 04_strings
+// exit: 0
+// expect: Hello SeLang
+// expect: Empty string works
+// expect: 100
+// expect: Now I am a string
+// expect: true
+// expect: nil
+
+var first = "Hello";
+var second = "SeLang";
+print first + " " + second;
+print "" + "Empty string works";
+var value = 100;
+print value;
+value = "Now I am a string";
+print value;
+value = true;
+print value;
+value = nil;
+print value;
+
+// test: 05_comparison
+// exit: 0
+// expect: true
+// expect: false
+// expect: true
+// expect: false
+// expect: true
+// expect: false
+// expect: true
+// expect: false
+// expect: true
+// expect: false
+// expect: false
+// expect: true
+
+print 10 > 5;
+print 10 < 5;
+print 10 >= 10;
+print 5 <= 4;
+print 5 == 5;
+print 5 != 5;
+print "hello" == "hello";
+print "hello" == "world";
+print nil == nil;
+print nil == false;
+print 1 == "1";
+print true != false;
+
+// test: 06_truthiness
+// exit: 0
+// expect: false
+// expect: true
+// expect: true
+// expect: false
+// expect: false
+// expect: false
+// expect: true
+// expect: false
+// expect: false
+
+print !true;
+print !false;
+print !nil;
+print !0;
+print !"";
+print !"hello";
+print !!10;
+print !!nil;
+print !!!true;
+
+// test: 45_invalid_operands
+// exit: 70
+// error: Operands must be numbers.
+
+print "hello" - 10;
+
+// test: 46_invalid_concatenation
+// exit: 70
+// error: Operands must be two numbers or two strings.
+
+print "Number: " + 10;

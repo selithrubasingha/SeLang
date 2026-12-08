@@ -1,0 +1,43 @@
+// Chapter 4: independent SeLang regression cases.
+// Run with: python3 tests/run_tests.py --chapter 4
+// The runner splits cases at test markers; do not execute this collection as one program.
+
+// test: 01_scanner
+// exit: 0
+// expect: 42
+// expect: 12.5
+// expect: 100
+// expect: Hello, SeLang!
+// expect: Symbols: + - * / != ==
+// expect: true
+// expect: false
+// expect: nil
+// expect: Whitespace works
+
+// This comment should be ignored.
+var myVariable = 42;
+var _hidden = 12.5;
+var number123 = 100;
+print myVariable;
+print _hidden;
+print number123;
+print "Hello, SeLang!";
+print "Symbols: + - * / != ==";
+print true;
+print false;
+print nil;
+    print "Whitespace works";
+
+// test: 41_unexpected_character
+// exit: 65
+// error: Unexpected character.
+
+var x = 10;
+
+@
+
+// test: 42_unterminated_string
+// exit: 65
+// error: Unterminated string.
+
+print "Hello world;

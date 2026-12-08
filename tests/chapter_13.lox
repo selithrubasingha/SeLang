@@ -1,0 +1,373 @@
+// Chapter 13: independent SeLang regression cases.
+// Run with: python3 tests/run_tests.py --chapter 13
+// The runner splits cases at test markers; do not execute this collection as one program.
+
+// test: 33_inheritance
+// exit: 0
+// expect: Eating
+// expect: Sleeping
+// expect: Woof!
+
+class Animal {
+    eat() { print "Eating"; }
+    sleep() { print "Sleeping"; }
+}
+class Dog < Animal { bark() { print "Woof!"; } }
+var dog = Dog();
+dog.eat();
+dog.sleep();
+dog.bark();
+
+// test: 34_overriding
+// exit: 0
+// expect: Animal sound
+// expect: Woof
+// expect: Meow
+
+class Animal { speak() { print "Animal sound"; } }
+class Dog < Animal { speak() { print "Woof"; } }
+class Cat < Animal { speak() { print "Meow"; } }
+Animal().speak();
+Dog().speak();
+Cat().speak();
+
+// test: 35_inherited_initializers
+// exit: 0
+// expect: Hello, Selith
+// expect: Selith is studying
+// expect: Selith
+
+class Person {
+    init(name) { this.name = name; }
+    greet() { print "Hello, " + this.name; }
+}
+class Student < Person { study() { print this.name + " is studying"; } }
+var student = Student("Selith");
+student.greet();
+student.study();
+print student.name;
+
+// test: 36_super
+// exit: 0
+// expect: Animal speaks
+// expect: Dog barks
+
+class Animal { speak() { print "Animal speaks"; } }
+class Dog < Animal {
+    speak() {
+        super.speak();
+        print "Dog barks";
+    }
+}
+Dog().speak();
+
+// test: 37_super_initializer
+// exit: 0
+// expect: Selith
+// expect: 4
+// expect: Selith
+// expect: 4
+
+class Person {
+    init(name) { this.name = name; }
+    introduce() { print this.name; }
+}
+class Student < Person {
+    init(name, gpa) {
+        super.init(name);
+        this.gpa = gpa;
+    }
+    introduce() {
+        super.introduce();
+        print this.gpa;
+    }
+}
+var student = Student("Selith", 4);
+student.introduce();
+print student.name;
+print student.gpa;
+
+// test: 38_lexical_super
+// exit: 0
+// expect: C
+// expect: A
+
+class A { method() { print "A"; } }
+class B < A {
+    method() { print "B"; }
+    test() { super.method(); }
+}
+class C < B { method() { print "C"; } }
+var c = C();
+c.method();
+c.test();
+
+// test: 39_super_this
+// exit: 0
+// expect: Object C
+// expect: C action
+
+class A {
+    show() {
+        print this.name;
+        this.action();
+    }
+    action() { print "A action"; }
+}
+class B < A {
+    action() { print "B action"; }
+    test() { super.show(); }
+}
+class C < B { action() { print "C action"; } }
+var c = C();
+c.name = "Object C";
+c.test();
+
+// test: 40_super_closure
+// exit: 0
+// expect: Hello, Selith
+// expect: Hello, SeLang
+// expect: Hello, SeLang
+
+class A { greet() { print "Hello, " + this.name; } }
+class B < A {
+    getGreeter() {
+        fun greetLater() { super.greet(); }
+        return greetLater;
+    }
+}
+class C < B {}
+var obj = C();
+obj.name = "Selith";
+var greet = obj.getGreeter();
+greet();
+obj.name = "SeLang";
+greet();
+obj = nil;
+greet();
+
+// test: 58_self_inheritance
+// exit: 65
+// error: A class can't inherit from itself.
+
+class A < A {}
+
+// test: 59_invalid_superclass
+// exit: 70
+// error: Superclass must be a class.
+
+var number = 10;
+class Example < number {}
+
+// test: 60_super_outside_class
+// exit: 65
+// error: Can't use 'super' outside of a class.
+
+super.method();
+
+// test: 61_super_without_parent
+// exit: 65
+// error: Can't use 'super' in a class with no superclass.
+
+class Example {
+    method() { super.method(); }
+}
+
+// test: 62_undefined_super_method
+// exit: 70
+// error: Undefined property 'missing'.
+
+class A {}
+class B < A {
+    test() { super.missing(); }
+}
+B().test();
+
+// test: 63_prime_numbers
+// exit: 0
+// expect: 2
+// expect: 3
+// expect: 5
+// expect: 7
+// expect: 11
+// expect: 13
+// expect: 17
+// expect: 19
+// expect: 23
+// expect: 29
+
+fun isPrime(n) {
+    if (n < 2) { return false; }
+    for (var i = 2; i * i <= n; i = i + 1) {
+        if ((n / i) == integerDivide(n, i)) { return false; }
+    }
+    return true;
+}
+fun integerDivide(a, b) {
+    var result = 0;
+    while (a >= b) {
+        a = a - b;
+        result = result + 1;
+    }
+    return result;
+}
+for (var n = 2; n <= 30; n = n + 1) {
+    if (isPrime(n)) { print n; }
+}
+
+// test: 64_linked_list
+// exit: 0
+// expect: 10
+// expect: 20
+// expect: 30
+// expect: 40
+// expect: Length:
+// expect: 4
+
+class Node {
+    init(value) {
+        this.value = value;
+        this.next = nil;
+    }
+}
+class LinkedList {
+    init() {
+        this.head = nil;
+        this.size = 0;
+    }
+    append(value) {
+        var node = Node(value);
+        if (this.head == nil) {
+            this.head = node;
+        } else {
+            var current = this.head;
+            while (current.next != nil) { current = current.next; }
+            current.next = node;
+        }
+        this.size = this.size + 1;
+    }
+    display() {
+        var current = this.head;
+        while (current != nil) {
+            print current.value;
+            current = current.next;
+        }
+    }
+    length() { return this.size; }
+}
+var list = LinkedList();
+list.append(10);
+list.append(20);
+list.append(30);
+list.append(40);
+list.display();
+print "Length:";
+print list.length();
+
+// test: 65_bank_account
+// exit: 0
+// expect: Savings Account
+// expect: Account owner: Selith
+// expect: 1430
+// expect: Insufficient funds
+// expect: 1430
+
+class BankAccount {
+    init(owner, balance) {
+        this.owner = owner;
+        this.balance = balance;
+    }
+    deposit(amount) { this.balance = this.balance + amount; }
+    withdraw(amount) {
+        if (amount > this.balance) {
+            print "Insufficient funds";
+            return false;
+        }
+        this.balance = this.balance - amount;
+        return true;
+    }
+    display() {
+        print "Account owner: " + this.owner;
+        print this.balance;
+    }
+}
+class SavingsAccount < BankAccount {
+    init(owner, balance, interestRate) {
+        super.init(owner, balance);
+        this.interestRate = interestRate;
+    }
+    applyInterest() {
+        var interest = this.balance * this.interestRate;
+        this.deposit(interest);
+    }
+    display() {
+        print "Savings Account";
+        super.display();
+    }
+}
+var account = SavingsAccount("Selith", 1000, 0.1);
+account.deposit(500);
+account.withdraw(200);
+account.applyInterest();
+account.display();
+account.withdraw(2000);
+print account.balance;
+
+// test: 66_binary_search_tree
+// exit: 0
+// expect: 20
+// expect: 30
+// expect: 40
+// expect: 50
+// expect: 60
+// expect: 70
+// expect: 80
+// expect: true
+// expect: false
+
+class Node {
+    init(value) {
+        this.value = value;
+        this.left = nil;
+        this.right = nil;
+    }
+    insert(value) {
+        if (value < this.value) {
+            if (this.left == nil) {
+                this.left = Node(value);
+            } else {
+                this.left.insert(value);
+            }
+        } else {
+            if (this.right == nil) {
+                this.right = Node(value);
+            } else {
+                this.right.insert(value);
+            }
+        }
+    }
+    inorder() {
+        if (this.left != nil) { this.left.inorder(); }
+        print this.value;
+        if (this.right != nil) { this.right.inorder(); }
+    }
+    search(value) {
+        if (this.value == value) { return true; }
+        if (value < this.value) {
+            if (this.left == nil) { return false; }
+            return this.left.search(value);
+        }
+        if (this.right == nil) { return false; }
+        return this.right.search(value);
+    }
+}
+var root = Node(50);
+root.insert(30);
+root.insert(70);
+root.insert(20);
+root.insert(40);
+root.insert(60);
+root.insert(80);
+root.inorder();
+print root.search(40);
+print root.search(99);

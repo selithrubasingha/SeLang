@@ -1,0 +1,21 @@
+// Chapter 6: independent SeLang regression cases.
+// Run with: python3 tests/run_tests.py --chapter 6
+// The runner splits cases at test markers; do not execute this collection as one program.
+
+// test: 43_missing_semicolon
+// exit: 65
+// error: Expect ';' after value.
+
+var x = 10;
+print x
+
+// test: 44_parser_recovery
+// exit: 65
+// error: Expect expression.
+// error: Expect expression.
+
+var a = ;
+print 100;
+
+var b = ;
+print 200;

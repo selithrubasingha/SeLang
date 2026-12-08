@@ -1,0 +1,83 @@
+// Chapter 8: independent SeLang regression cases.
+// Run with: python3 tests/run_tests.py --chapter 8
+// The runner splits cases at test markers; do not execute this collection as one program.
+
+// test: 07_variables
+// exit: 0
+// expect: 10
+// expect: 20
+// expect: 30
+// expect: nil
+// expect: Initialized
+// expect: 50
+// expect: 50
+
+var a = 10;
+var b = 20;
+print a;
+print b;
+a = a + b;
+print a;
+var empty;
+print empty;
+empty = "Initialized";
+print empty;
+var x = 0;
+var y = 0;
+x = y = 50;
+print x;
+print y;
+
+// test: 08_scopes
+// exit: 0
+// expect: outer block
+// expect: inner block
+// expect: outer block
+// expect: global
+
+var a = "global";
+{
+    var a = "outer block";
+    print a;
+    {
+        var a = "inner block";
+        print a;
+    }
+    print a;
+}
+print a;
+
+// test: 09_enclosing_assignment
+// exit: 0
+// expect: 25
+// expect: 40
+// expect: 40
+// expect: 25
+
+var x = 10;
+{
+    x = 20;
+    var y = 30;
+    {
+        x = x + 5;
+        y = y + 10;
+        print x;
+        print y;
+    }
+    print y;
+}
+print x;
+
+// test: 47_undefined_variable
+// exit: 70
+// error: Undefined variable 'unknownVariable'.
+
+print unknownVariable;
+
+// test: 48_invalid_assignment
+// exit: 65
+// error: Invalid assignment target.
+
+var a = 10;
+var b = 20;
+a + b = 100;

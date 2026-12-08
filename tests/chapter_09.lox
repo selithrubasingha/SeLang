@@ -1,0 +1,115 @@
+// Chapter 9: independent SeLang regression cases.
+// Run with: python3 tests/run_tests.py --chapter 9
+// The runner splits cases at test markers; do not execute this collection as one program.
+
+// test: 10_conditionals
+// exit: 0
+// expect: Grade A
+// expect: Nil is falsy
+// expect: Zero is truthy
+// expect: Dangling else works
+
+var marks = 85;
+if (marks >= 75) {
+    print "Grade A";
+} else if (marks >= 65) {
+    print "Grade B";
+} else {
+    print "Grade C";
+}
+if (nil) {
+    print "FAIL";
+} else {
+    print "Nil is falsy";
+}
+if (0) { print "Zero is truthy"; }
+if (true)
+    if (false)
+        print "FAIL";
+    else
+        print "Dangling else works";
+
+// test: 11_logical_operators
+// exit: 0
+// expect: false
+// expect: true
+// expect: default
+// expect: left
+// expect: right
+// expect: nil
+// expect: 0
+// expect: 2
+
+print true and false;
+print true or false;
+print nil or "default";
+print "left" or "right";
+print "left" and "right";
+print nil and "right";
+var count = 0;
+false and (count = count + 1);
+true or (count = count + 1);
+print count;
+true and (count = count + 1);
+false or (count = count + 1);
+print count;
+
+// test: 12_while_loop
+// exit: 0
+// expect: 1
+// expect: 2
+// expect: 3
+// expect: 4
+// expect: 5
+// expect: Sum:
+// expect: 15
+
+var i = 1;
+var sum = 0;
+while (i <= 5) {
+    print i;
+    sum = sum + i;
+    i = i + 1;
+}
+print "Sum:";
+print sum;
+
+// test: 13_for_loop
+// exit: 0
+// expect: 0
+// expect: 1
+// expect: 2
+// expect: 3
+// expect: 4
+// expect: 55
+// expect: 0
+// expect: 1
+// expect: 2
+
+for (var i = 0; i < 5; i = i + 1) { print i; }
+var sum = 0;
+for (var j = 1; j <= 10; j = j + 1) { sum = sum + j; }
+print sum;
+var k = 0;
+for (; k < 3;) {
+    print k;
+    k = k + 1;
+}
+
+// test: 14_nested_loops
+// exit: 0
+// expect: 1
+// expect: 2
+// expect: 3
+// expect: 2
+// expect: 4
+// expect: 6
+// expect: 3
+// expect: 6
+// expect: 9
+// expect: Done
+
+for (var i = 1; i <= 3; i = i + 1) {
+    for (var j = 1; j <= 3; j = j + 1) { print i * j; }
+}
+print "Done";

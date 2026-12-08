@@ -1,0 +1,72 @@
+// Chapter 11: independent SeLang regression cases.
+// Run with: python3 tests/run_tests.py --chapter 11
+// The runner splits cases at test markers; do not execute this collection as one program.
+
+// test: 23_static_scope
+// exit: 0
+// expect: global
+// expect: global
+
+var a = "global";
+{
+    fun showA() { print a; }
+    showA();
+    var a = "block";
+    showA();
+}
+
+// test: 24_resolved_assignment
+// exit: 0
+// expect: local
+// expect: modified local
+// expect: global
+
+var x = "global";
+{
+    var x = "local";
+    fun change() { x = "modified local"; }
+    print x;
+    change();
+    print x;
+}
+print x;
+
+// test: 25_lexical_scope
+// exit: 0
+// expect: global
+// expect: global
+
+var name = "global";
+fun showName() { print name; }
+fun caller() {
+    var name = "caller";
+    showName();
+}
+caller();
+{
+    var name = "block";
+    showName();
+}
+
+// test: 51_self_initializer
+// exit: 65
+// error: Can't read local variable in its own initializer.
+
+{
+    var a = a;
+}
+
+// test: 52_duplicate_local
+// exit: 65
+// error: Already a variable with this name in this scope.
+
+{
+    var x = 10;
+    var x = 20;
+}
+
+// test: 53_top_level_return
+// exit: 65
+// error: Can't return from top-level code.
+
+return 100;

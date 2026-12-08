@@ -1,0 +1,178 @@
+// Chapter 12: independent SeLang regression cases.
+// Run with: python3 tests/run_tests.py --chapter 12
+// The runner splits cases at test markers; do not execute this collection as one program.
+
+// test: 26_classes
+// exit: 0
+// expect: Dog
+// expect: Dog instance
+// expect: false
+// expect: true
+// expect: true
+
+class Dog {}
+var dog1 = Dog();
+var dog2 = Dog();
+print Dog;
+print dog1;
+print dog1 == dog2;
+print dog1 == dog1;
+var dog3 = dog1;
+print dog3 == dog1;
+
+// test: 27_fields
+// exit: 0
+// expect: Selith
+// expect: 4
+// expect: Alex
+// expect: 3.8
+// expect: 3.95
+// expect: 3.8
+
+class Student {}
+var s1 = Student();
+var s2 = Student();
+s1.name = "Selith";
+s1.gpa = 4;
+s2.name = "Alex";
+s2.gpa = 3.8;
+print s1.name;
+print s1.gpa;
+print s2.name;
+print s2.gpa;
+s1.gpa = 3.95;
+print s1.gpa;
+print s2.gpa;
+
+// test: 28_methods_this
+// exit: 0
+// expect: I am Selith
+// expect: I am Alex
+// expect: I am Bob
+// expect: I am Alex
+
+class Person {
+    introduce() { print "I am " + this.name; }
+    setName(name) { this.name = name; }
+}
+var p1 = Person();
+var p2 = Person();
+p1.setName("Selith");
+p2.setName("Alex");
+p1.introduce();
+p2.introduce();
+p1.setName("Bob");
+p1.introduce();
+p2.introduce();
+
+// test: 29_initializers
+// exit: 0
+// expect: 50
+// expect: 30
+// expect: 12
+// expect: 14
+// expect: true
+// expect: 6
+
+class Rectangle {
+    init(width, height) {
+        this.width = width;
+        this.height = height;
+    }
+    area() { return this.width * this.height; }
+    perimeter() { return 2 * (this.width + this.height); }
+}
+var r1 = Rectangle(10, 5);
+var r2 = Rectangle(4, 3);
+print r1.area();
+print r1.perimeter();
+print r2.area();
+print r2.perimeter();
+print r1.init(2, 3) == r1;
+print r1.area();
+
+// test: 30_bound_methods
+// exit: 0
+// expect: Hello, I am Selith
+// expect: Hello, I am Alex
+// expect: Hello, I am Selith
+// expect: Hello, I am Alex
+
+class Person {
+    init(name) { this.name = name; }
+    greet() { print "Hello, I am " + this.name; }
+}
+var p1 = Person("Selith");
+var p2 = Person("Alex");
+var greet1 = p1.greet;
+var greet2 = p2.greet;
+greet1();
+greet2();
+p1 = p2;
+greet1();
+greet2();
+
+// test: 31_this_closure
+// exit: 0
+// expect: 1
+// expect: 2
+// expect: 3
+// expect: 3
+
+class Counter {
+    init() { this.count = 0; }
+    getIncrementer() {
+        fun increment() {
+            this.count = this.count + 1;
+            return this.count;
+        }
+        return increment;
+    }
+}
+var c = Counter();
+var increment = c.getIncrementer();
+print increment();
+print increment();
+print increment();
+print c.count;
+
+// test: 32_field_method_shadowing
+// exit: 0
+// expect: method
+// expect: field
+
+class Example { value() { return "method"; } }
+var obj = Example();
+print obj.value();
+obj.value = "field";
+print obj.value;
+
+// test: 54_invalid_this
+// exit: 65
+// error: Can't use 'this' outside of a class.
+
+print this;
+
+// test: 55_invalid_initializer_return
+// exit: 65
+// error: Can't return a value from an initializer.
+
+class Example {
+    init() { return 100; }
+}
+var obj = Example();
+
+// test: 56_undefined_property
+// exit: 70
+// error: Undefined property 'name'.
+
+class Dog {}
+var dog = Dog();
+print dog.name;
+
+// test: 57_primitive_property
+// exit: 70
+// error: Only instances have properties.
+
+var x = 10;
+print x.name;

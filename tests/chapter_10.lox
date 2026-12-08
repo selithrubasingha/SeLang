@@ -1,0 +1,167 @@
+// Chapter 10: independent SeLang regression cases.
+// Run with: python3 tests/run_tests.py --chapter 10
+// The runner splits cases at test markers; do not execute this collection as one program.
+
+// test: 15_functions
+// exit: 0
+// expect: Hello, Selith
+// expect: 30
+// expect: 25
+// expect: 25
+
+fun greet(name) { print "Hello, " + name; }
+fun add(a, b) { return a + b; }
+fun square(x) { return x * x; }
+greet("Selith");
+print add(10, 20);
+print square(5);
+print add(square(3), square(4));
+
+// test: 16_returns
+// exit: 0
+// expect: 42
+// expect: nil
+// expect: nil
+
+fun earlyReturn() {
+    while (true) {
+        { return 42; }
+    }
+    print "FAIL";
+}
+fun noReturn() { var x = 10; }
+fun emptyReturn() { return; }
+print earlyReturn();
+print noReturn();
+print emptyReturn();
+
+// test: 17_factorial
+// exit: 0
+// expect: 1
+// expect: 1
+// expect: 120
+// expect: 3628800
+
+fun factorial(n) {
+    if (n <= 1) { return 1; }
+    return n * factorial(n - 1);
+}
+print factorial(0);
+print factorial(1);
+print factorial(5);
+print factorial(10);
+
+// test: 18_fibonacci
+// exit: 0
+// expect: 0
+// expect: 1
+// expect: 1
+// expect: 2
+// expect: 3
+// expect: 5
+// expect: 8
+// expect: 13
+// expect: 21
+// expect: 34
+// expect: 55
+
+fun fib(n) {
+    if (n <= 1) { return n; }
+    return fib(n - 1) + fib(n - 2);
+}
+for (var i = 0; i < 11; i = i + 1) { print fib(i); }
+
+// test: 19_first_class_functions
+// exit: 0
+// expect: 10
+// expect: 20
+// expect: 36
+// expect: 49
+// expect: 64
+
+fun double(x) { return x * 2; }
+fun square(x) { return x * x; }
+fun apply(operation, value) { return operation(value); }
+var f = double;
+print f(5);
+print apply(double, 10);
+print apply(square, 6);
+fun getFunction() { return square; }
+var operation = getFunction();
+print operation(7);
+print getFunction()(8);
+
+// test: 20_closures
+// exit: 0
+// expect: 1
+// expect: 2
+// expect: 3
+// expect: 1
+// expect: 2
+// expect: 4
+
+fun makeCounter() {
+    var count = 0;
+    fun increment() {
+        count = count + 1;
+        return count;
+    }
+    return increment;
+}
+var counter1 = makeCounter();
+var counter2 = makeCounter();
+print counter1();
+print counter1();
+print counter1();
+print counter2();
+print counter2();
+print counter1();
+
+// test: 21_nested_closures
+// exit: 0
+// expect: 60
+// expect: 70
+// expect: 6
+
+fun outer(a) {
+    fun middle(b) {
+        fun inner(c) { return a + b + c; }
+        return inner;
+    }
+    return middle;
+}
+var f = outer(10);
+var g = f(20);
+print g(30);
+print g(40);
+print outer(1)(2)(3);
+
+// test: 22_native_functions
+// exit: 0
+// expect: 499500
+// expect: true
+// expect: Execution time in seconds:
+// expect: <nonnegative number>
+
+var start = clock();
+var sum = 0;
+for (var i = 0; i < 1000; i = i + 1) { sum = sum + i; }
+var finish = clock();
+print sum;
+print finish >= start;
+print "Execution time in seconds:";
+print finish - start;
+
+// test: 49_wrong_arity
+// exit: 70
+// error: Expected 2 arguments but got 1.
+
+fun add(a, b) { return a + b; }
+print add(10);
+
+// test: 50_not_callable
+// exit: 70
+// error: Can only call functions and classes.
+
+var number = 100;
+number();

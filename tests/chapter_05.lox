@@ -1,0 +1,25 @@
+// Chapter 5: independent SeLang regression cases.
+// Run with: python3 tests/run_tests.py --chapter 5
+// The runner splits cases at test markers; do not execute this collection as one program.
+
+// test: 02_precedence
+// exit: 0
+// expect: 14
+// expect: 20
+// expect: 5
+// expect: 9
+// expect: 5
+// expect: 20
+// expect: -20
+// expect: true
+// expect: false
+
+print 2 + 3 * 4;
+print (2 + 3) * 4;
+print 10 - 3 - 2;
+print 10 - (3 - 2);
+print 20 / 2 / 2;
+print 20 / (2 / 2);
+print -(3 + 2) * 4;
+print 2 + 3 * 4 == 14;
+print (2 + 3) * 4 == 14;
