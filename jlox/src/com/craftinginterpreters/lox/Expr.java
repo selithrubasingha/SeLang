@@ -61,8 +61,8 @@ abstract class Expr {
       return visitor.visitCallExpr(this);
     }
 
-    final Expr callee ;
-    final Token paren ;
+    final Expr callee;
+    final Token paren;
     final List<Expr> arguments;
   }
 
@@ -77,7 +77,7 @@ abstract class Expr {
       return visitor.visitGetExpr(this);
     }
 
-    final Expr object ;
+    final Expr object;
     final Token name;
   }
 
@@ -93,8 +93,8 @@ abstract class Expr {
       return visitor.visitSetExpr(this);
     }
 
-    final Expr object ;
-    final Token name ;
+    final Expr object;
+    final Token name;
     final Expr value;
   }
 

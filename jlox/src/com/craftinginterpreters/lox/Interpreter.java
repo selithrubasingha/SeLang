@@ -275,6 +275,18 @@ public class Interpreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
     @Override
     public Void visitClassStmt(Stmt.Class stmt) {
 
+        Object superclass = null;
+
+        if (stmt.superclass != null){
+            superclass = evaluate(stmt.superclass);
+
+            if (!(superclass instanceof LoxClass)){
+                throw new RuntimeError(stmt.superclass.name , "Superclass must be a class");
+            }
+        }
+
+
+
         // Reserve the name first so the class can refer to itself as methods are added.
         environment.define(stmt.name.lexeme , null);
         // Share one method table across instances, with each function closing over this scope.

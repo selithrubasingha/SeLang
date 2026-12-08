@@ -38,7 +38,7 @@ public class GenerateAst {
         defineAst(outputDir, "Stmt", Arrays.asList(
                 "Block : List<Stmt> statements",
                 // Stores a class name and its methods in the statement tree.
-                "Class  : Token name , List<Stmt.Function> methods ",
+                "Class  : Token name, Expr.Variable superclass, List<Stmt.Function> methods",
                 "Expression : Expr expression",
                 "Function    : Token name , List<Token> params, List<Stmt> body",
                 "If : Expr condition, Stmt thenBranch, Stmt elseBranch",
@@ -118,10 +118,10 @@ public class GenerateAst {
                 "    " + className + "(" + fieldList + ") {"
         );
 
-        String[] fields = fieldList.split(", ");
+        String[] fields = fieldList.split("\\s*,\\s*");
 
         for (String field : fields) {
-            String name = field.split(" ")[1];
+            String name = field.split("\\s+")[1];
 
             writer.println(
                     "      this." + name + " = " + name + ";"
