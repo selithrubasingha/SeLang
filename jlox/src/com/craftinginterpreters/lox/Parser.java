@@ -419,6 +419,13 @@ public class Parser {
            return new Expr.Grouping(expr);
        }
 
+       if (match(SUPER)){
+           Token keyword = previous();
+           consume(DOT, "Expect '.' after 'super'.");
+           Token method = consume(IDENTIFIER, "Expect superclass method name.");
+           return new Expr.Super(keyword, method);
+       }
+
        // Preserve the keyword so the resolver can check where this is used.
        if (match(THIS)) return new Expr.This(previous());
 

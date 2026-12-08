@@ -26,6 +26,7 @@ public class GenerateAst {
                 "Get : Expr object , Token name",
                 "Set : Expr object , Token name , Expr value",
                 // A this expression keeps its keyword token for scope and error reporting.
+                "Super : Token keyword, Token method",
                 "This : Token keyword",
                 "Grouping : Expr expression",
                 "Literal  : Object value",
