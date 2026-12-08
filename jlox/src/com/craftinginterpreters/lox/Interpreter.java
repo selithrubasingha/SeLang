@@ -297,7 +297,7 @@ public class Interpreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
                     method.name.lexeme.equals("init"));
             methods.put(method.name.lexeme, function);
         }
-        LoxClass klass = new LoxClass(stmt.name.lexeme, methods);
+        LoxClass klass = new LoxClass(stmt.name.lexeme,(LoxClass)superclass ,  methods);
         environment.assign(stmt.name , klass);
 
 

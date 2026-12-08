@@ -8,12 +8,15 @@ public class LoxClass implements LoxCallable{
     final String name ;
     // Stores behavior shared by every instance of this class.
     private final Map<String, LoxFunction> methods;
+    final LoxClass superclass;
 
 
     // Keeps the class name and its methods for instance property lookup.
-    public LoxClass(String name, Map<String, LoxFunction> methods) {
+    public LoxClass(String name,  LoxClass superclass, Map<String,LoxFunction> methods) {
         this.name = name;
+        this.superclass = superclass;
         this.methods = methods;
+
     }
 
     // Finds a method by name, leaving missing names for the instance to report.
