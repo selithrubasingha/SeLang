@@ -171,7 +171,18 @@ public class Interpreter implements Expr.Visitor<Object> , Stmt.Visitor<Void>{
 
          LoxClass superclass = (LoxClass) environment.getAt( distance , "super");
 
-         // TODO: Find the requested method, bind it to this, and return it.
+         // Binding a method puts this one environment closer than the captured super scope.
+         LoxInstance object = (LoxInstance)environment.getAt(distance-1 , "this");
+
+         // Start at the superclass so super bypasses any override on the receiver's class.
+         LoxFunction method = superclass.findMethod(expr.method.lexeme);
+
+         if (method == null){
+             throw new RuntimeError(expr.method , "Undefined property" + expr.method.lexeme + "'.");
+         }
+
+         // Keep the current receiver even if the returned method is called later.
+         return method.bind(object);
     }
 
     // Reads this from the method's bound instance environment.

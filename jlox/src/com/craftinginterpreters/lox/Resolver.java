@@ -32,7 +32,7 @@ public class Resolver implements Expr.Visitor<Void> , Stmt.Visitor<Void>{
     // Tracks whether this is allowed in the current declaration context.
     private enum ClassType {
         NONE ,
-        CLASS
+        CLASS ,
     }
 
     private ClassType currentClass = ClassType.NONE;
